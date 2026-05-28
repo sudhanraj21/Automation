@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env
+logs/
+screenshots/
+visual-current/
+visual-diff/
+playwright-report/
+allure-results/
+allure-report/
+reports/
+patches/
+test-results/
+*.log
+.DS_Store

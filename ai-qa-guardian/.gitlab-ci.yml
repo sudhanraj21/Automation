@@ -1,0 +1,153 @@
+image: mcr.microsoft.com/playwright:v1.48.0-jammy
+
+variables:
+  BASE_URL: "https://example.com"
+  HEADLESS: "true"
+  CI: "true"
+
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - node_modules/
+    - .npm/
+
+before_script:
+  - apt-get update -qq && apt-get install -y -qq git curl
+  - npm ci || npm install
+  - npx playwright install chromium
+  - mkdir -p screenshots visual-current visual-diff reports logs allure-results playwright-report
+
+stages:
+  - setup
+  - lint
+  - test-ui
+  - test-api
+  - test-visual
+  - test-accessibility
+  - test-performance
+  - ai-analysis
+  - report
+  - deploy
+
+setup:
+  stage: setup
+  script:
+    - npm ci || npm install
+    - npx playwright install chromium
+  artifacts:
+    paths:
+      - node_modules/
+    expire_in: 1 hour
+
+lint:
+  stage: lint
+  script:
+    - npm run lint || echo "Lint warnings found"
+    - npx prettier --check src/ || echo "Formatting issues found"
+  allow_failure: true
+
+test-ui:
+  stage: test-ui
+  script:
+    - npm run test:ui
+  artifacts:
+    when: always
+    paths:
+      - playwright-report/
+      - screenshots/
+      - allure-results/
+    reports:
+      junit: playwright-report/junit.xml
+  retry: 1
+
+test-api:
+  stage: test-api
+  script:
+    - npm run test:api
+  artifacts:
+    when: always
+    paths:
+      - playwright-report/
+      - allure-results/
+
+test-visual:
+  stage: test-visual
+  script:
+    - npm run test:visual
+  artifacts:
+    when: always
+    paths:
+      - visual-current/
+      - visual-diff/
+      - playwright-report/
+      - allure-results/
+
+test-accessibility:
+  stage: test-accessibility
+  script:
+    - npm run test:accessibility
+  artifacts:
+    when: always
+    paths:
+      - reports/accessibility-report.*
+      - playwright-report/
+      - allure-results/
+
+test-performance:
+  stage: test-performance
+  script:
+    - npm run test:performance
+  artifacts:
+    when: always
+    paths:
+      - reports/performance-report.json
+      - playwright-report/
+      - allure-results/
+
+ai-analysis:
+  stage: ai-analysis
+  script:
+    - npm run test:ai 2>/dev/null || npx playwright test --config=playwright.config.ts --grep "AI-"
+  artifacts:
+    when: always
+    paths:
+      - reports/AI_Defect_Report.md
+      - reports/
+  allow_failure: true
+
+report:
+  stage: report
+  script:
+    - echo "Generating consolidated reports..."
+    - ls -la reports/ || true
+    - ls -la playwright-report/ || true
+  artifacts:
+    when: always
+    paths:
+      - reports/
+      - playwright-report/
+      - screenshots/
+      - visual-diff/
+      - allure-results/
+  dependencies:
+    - test-ui
+    - test-api
+    - test-visual
+    - test-accessibility
+    - test-performance
+    - ai-analysis
+
+pages:
+  stage: deploy
+  script:
+    - mkdir -p public/playwright-report public/allure-report public/reports
+    - cp -r playwright-report/* public/playwright-report/ 2>/dev/null || true
+    - cp -r allure-results/* public/allure-report/ 2>/dev/null || true
+    - cp -r reports/* public/reports/ 2>/dev/null || true
+  artifacts:
+    paths:
+      - public/
+  only:
+    - main
+  dependencies:
+    - report

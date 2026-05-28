@@ -1,0 +1,83 @@
+image: mcr.microsoft.com/playwright:v1.48.0-jammy
+
+variables:
+  HEALING_ENABLED: "true"
+  HEADLESS: "true"
+  CI: "true"
+
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - node_modules/
+
+before_script:
+  - apt-get update -qq && apt-get install -y -qq curl
+  - npm ci || npm install
+  - npx playwright install chromium
+  - mkdir -p screenshots reports patches logs allure-results playwright-report
+
+stages:
+  - install
+  - lint
+  - test-healing
+  - report
+  - publish
+
+install:
+  stage: install
+  script:
+    - npm ci || npm install
+    - npx playwright install chromium
+  artifacts:
+    paths:
+      - node_modules/
+    expire_in: 1 hour
+
+lint:
+  stage: lint
+  script:
+    - npx tsc --noEmit || echo "TypeScript type checking warnings"
+  allow_failure: true
+
+test-healing:
+  stage: test-healing
+  script:
+    - npx serve sample-app/original -p 3001 -s &
+    - npx serve sample-app/modified -p 3002 -s &
+    - sleep 3
+    - npx playwright test --config=playwright.config.ts --grep @healing
+  artifacts:
+    when: always
+    paths:
+      - playwright-report/
+      - screenshots/
+      - reports/
+      - patches/
+      - allure-results/
+
+report:
+  stage: report
+  script:
+    - echo "=== Healing Report ==="
+    - cat reports/healing-report.md 2>/dev/null || echo "No healing report generated"
+    - ls -la patches/ 2>/dev/null || echo "No patches generated"
+  artifacts:
+    when: always
+    paths:
+      - playwright-report/
+      - reports/
+      - patches/
+      - screenshots/
+      - allure-results/
+
+pages:
+  stage: publish
+  script:
+    - mkdir -p public/
+    - cp -r playwright-report/* public/ 2>/dev/null || true
+    - cp -r reports/* public/ 2>/dev/null || true
+  artifacts:
+    paths:
+      - public/
+  only:
+    - main

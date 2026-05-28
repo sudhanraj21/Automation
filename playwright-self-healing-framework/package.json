@@ -1,0 +1,30 @@
+{
+  "name": "playwright-self-healing-framework",
+  "version": "1.0.0",
+  "description": "Automatically detect broken Playwright locators and intelligently recover using AI and DOM analysis",
+  "scripts": {
+    "test": "playwright test --config=playwright.config.ts",
+    "test:healing": "playwright test --config=playwright.config.ts --grep @healing",
+    "test:demo": "playwright test --config=playwright.config.ts --grep @demo",
+    "report:html": "playwright show-report",
+    "report:allure": "allure generate allure-results --clean && allure open",
+    "docker:build": "docker build -t self-healing-framework .",
+    "docker:run": "docker run --rm self-healing-framework",
+    "serve:original": "npx serve sample-app/original -p 3001",
+    "serve:modified": "npx serve sample-app/modified -p 3002"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.0",
+    "@types/node": "^20.14.0",
+    "typescript": "^5.5.0",
+    "allure-playwright": "^3.0.0"
+  },
+  "dependencies": {
+    "openai": "^4.52.0",
+    "dotenv": "^16.4.0",
+    "fs-extra": "^11.2.0",
+    "winston": "^3.13.0",
+    "fast-levenshtein": "^3.0.0",
+    "serve": "^14.2.0"
+  }
+}

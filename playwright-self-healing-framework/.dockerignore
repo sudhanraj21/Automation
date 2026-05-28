@@ -1,0 +1,10 @@
+node_modules
+.git
+.env
+logs
+screenshots
+dist
+playwright-report
+allure-results
+reports
+patches

@@ -1,0 +1,42 @@
+{
+  "name": "ai-qa-guardian",
+  "version": "1.0.0",
+  "description": "AI-Powered Website Health Monitoring and QA Intelligence Platform",
+  "scripts": {
+    "lint": "eslint src/ --ext .ts",
+    "lint:fix": "eslint src/ --ext .ts --fix",
+    "format": "prettier --write src/",
+    "test:ui": "playwright test --config=playwright.config.ts --project=ui",
+    "test:api": "playwright test --config=playwright.config.ts --project=api",
+    "test:visual": "playwright test --config=playwright.config.ts --project=visual",
+    "test:performance": "playwright test --config=playwright.config.ts --project=performance",
+    "test:accessibility": "playwright test --config=playwright.config.ts --project=accessibility",
+    "test:all": "playwright test --config=playwright.config.ts",
+    "report:html": "playwright show-report",
+    "report:allure": "allure generate allure-results --clean && allure open",
+    "docker:build": "docker build -t ai-qa-guardian .",
+    "docker:run": "docker run --rm ai-qa-guardian"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.0",
+    "@types/node": "^20.14.0",
+    "typescript": "^5.5.0",
+    "eslint": "^8.57.0",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
+    "prettier": "^3.3.0",
+    "allure-playwright": "^3.0.0",
+    "allure-commandline": "^2.29.0"
+  },
+  "dependencies": {
+    "axios": "^1.7.0",
+    "dotenv": "^16.4.0",
+    "openai": "^4.52.0",
+    "axe-core": "^4.9.0",
+    "@axe-core/playwright": "^4.9.0",
+    "pixelmatch": "^5.3.0",
+    "pngjs": "^7.0.0",
+    "fs-extra": "^11.2.0",
+    "winston": "^3.13.0"
+  }
+}

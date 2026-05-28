@@ -1,0 +1,72 @@
+rules:
+  - name: null_check_customers
+    description: Check for NULL values in customers table
+    type: sql
+    severity: high
+    table: customers
+    column: name
+    query: "SELECT COUNT(*) FROM customers WHERE name IS NULL"
+    expected: 0
+    tolerance: 0
+    enabled: true
+  - name: negative_amount_check
+    description: Check for negative transaction amounts
+    type: sql
+    severity: critical
+    table: transactions
+    column: amount
+    query: "SELECT COUNT(*) FROM transactions WHERE amount < 0"
+    expected: 0
+    tolerance: 0
+    enabled: true
+  - name: future_date_check
+    description: Check for future transaction dates
+    type: sql
+    severity: medium
+    table: transactions
+    column: transaction_date
+    query: "SELECT COUNT(*) FROM transactions WHERE transaction_date > datetime('now')"
+    expected: 0
+    tolerance: 0
+    enabled: true
+  - name: invalid_status_check
+    description: Check for invalid status values
+    type: sql
+    severity: high
+    table: transactions
+    column: status
+    condition: "status NOT IN ('completed', 'pending', 'failed', 'refunded')"
+    query: "SELECT COUNT(*) FROM transactions WHERE status NOT IN ('completed', 'pending', 'failed', 'refunded')"
+    expected: 0
+    tolerance: 0
+    enabled: true
+  - name: duplicate_transactions
+    description: Check for duplicate transaction IDs
+    type: sql
+    severity: critical
+    table: transactions
+    column: transaction_id
+    query: "SELECT COUNT(*) FROM (SELECT transaction_id, COUNT(*) FROM transactions GROUP BY transaction_id HAVING COUNT(*) > 1)"
+    expected: 0
+    tolerance: 0
+    enabled: true
+  - name: zero_price_check
+    description: Check for zero-priced products
+    type: sql
+    severity: medium
+    table: products
+    column: price
+    query: "SELECT COUNT(*) FROM products WHERE price = 0"
+    expected: 0
+    tolerance: 0
+    enabled: true
+  - name: orphan_transactions
+    description: Check for transactions with invalid customer references
+    type: sql
+    severity: critical
+    table: transactions
+    column: customer_id
+    query: "SELECT COUNT(*) FROM transactions WHERE customer_id NOT IN (SELECT customer_id FROM customers)"
+    expected: 0
+    tolerance: 0
+    enabled: true

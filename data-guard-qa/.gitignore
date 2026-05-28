@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.env
+logs/
+reports/
+data/seed/
+data/source_data/
+data/etl_data/
+data/dashboard_data/
+data/historical/
+*.db
+.DS_Store
+.pytest_cache/
+__pycache__/
